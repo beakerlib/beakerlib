@@ -64,6 +64,10 @@ __INTERNAL_LogAndJournalFail() {
     rljAddTest "$1 $2" "FAIL" "$3"
 }
 
+__INTERNAL_LogAndJournalSkip() {
+    rljAddTest "$1 $2" "SKIP" "$3"
+}
+
 # __INTERNAL_ConditionalAssert comment status [failed-comment] [executed command-line]
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -135,6 +139,63 @@ Returns 1 and asserts FAIL.
 rlFail() {
     __INTERNAL_LogAndJournalFail "$1"
     return 1
+}
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# rlSkip
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+: <<'=cut'
+=pod
+
+=head3 rlSkip
+
+Manual assertion, asserts and logs SKIP.
+
+    rlSkip comment
+
+=over
+
+=item comment
+
+Short test summary.
+
+=back
+
+Returns 0 and asserts SKIP.
+
+Skipped assertions don't affect to the final phase's result, unless all the
+assertions of the phase are skipped. In that case the phase result is SKIP.
+
+This can be used to skip individual assertions and log them properly with a
+"[ SKIP ]" prefix. However, using them to skip entire phases is considered a
+better practice, by doing a single rlSkip and nothing else in the entire phase.
+
+    # Example skipping a single assertion
+    rlPhaseStartTest
+        if foo_supported; then
+            rlAssert0 "This must only be asserted if foo is supported" foo
+        else
+            rlSkip "foo unsupported"
+        fi
+        rlAssert0 "Other assertions in the phase"
+        ...
+    rlPhaseEnd
+
+    # Example skipping the entire phase
+    rlPhaseStartTest
+        if ! foo_supported; then
+            rlSkip "foo unsupported"
+        else
+            rlAssert0 "This must only be asserted if foo is supported" foo
+            rlAssert0 "More assertions that depend on foo" foobar
+            ...
+        fi
+    rlPhaseEnd
+
+=cut
+rlSkip() {
+    __INTERNAL_LogAndJournalSkip "$1"
+    return 0
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
